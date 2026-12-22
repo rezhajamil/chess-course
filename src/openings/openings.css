@@ -1,0 +1,31 @@
+/* Opening trainer. Every class starts with op-; colours come from src/ui/styles.css. */
+
+.btn.op-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  background: var(--panel2);
+  font-weight: 400;
+  text-align: left;
+}
+.op-state {
+  color: var(--best);
+}
+
+.op-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.op-next {
+  padding-left: 8px;
+  border-left: 3px solid var(--pri);
+}
+.op-feedback {
+  background: #5a2a28;
+}
+.screen .op-plans {
+  margin: 0;
+  padding-left: 20px;
+}

@@ -1,0 +1,42 @@
+/* Lessons: the chapter list and the step panel beside the board. Colours come from styles.css. */
+
+.ls-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ls-done {
+  color: var(--best);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ls-panel,
+.ls-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ls-text {
+  max-width: 62ch; /* a step without a board would otherwise run the full width of a laptop screen */
+}
+.ls-text:empty {
+  display: none; /* the status area before the first try */
+}
+.ls-text p {
+  white-space: pre-line; /* a single line break inside a paragraph (numbered points) stays a line break */
+  overflow-wrap: anywhere;
+}
+.ls-right {
+  color: var(--best);
+}
+.ls-wrong {
+  color: var(--inaccuracy);
+}
+
+@media (min-width: 900px) {
+  /* no name line above the lesson board, so the panel starts level with the board's top edge */
+  .play-side.ls-side {
+    padding-top: 0;
+  }
+}

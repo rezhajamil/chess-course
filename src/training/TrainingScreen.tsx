@@ -33,8 +33,9 @@ export function TrainingScreen({ progress, onOpen, onBack }: TrainingScreenProps
                 <b>{c.title}</b>
                 <br />
                 {c.text}
+                <br />
+                <span className="mute small">{doneCount(progress, c.module)} {c.done}</span>
               </span>
-              <span className="mute">{doneCount(progress, c.module)} {c.done}</span>
             </button>
           </li>
         ))}
