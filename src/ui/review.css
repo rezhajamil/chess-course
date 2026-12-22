@@ -1,0 +1,303 @@
+/* Review and Settings screens. Everything is scoped under .review / .settings so it does not lean on styles.css. */
+
+.review,
+.settings {
+  --panel: #1f2733;
+  --panel2: #2a3442;
+  --ink: #e9eef4;
+  --mute: #9aa8b8;
+  --pri: #4f8fd9;
+  --best: #3fb97a;
+  --good: #7fbf6a;
+  --inaccuracy: #e2b93b;
+  --mistake: #e98a3a;
+  --blunder: #e0524c;
+
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.review .g-best { --g: var(--best); }
+.review .g-good { --g: var(--good); }
+.review .g-inaccuracy { --g: var(--inaccuracy); }
+.review .g-mistake { --g: var(--mistake); }
+.review .g-blunder { --g: var(--blunder); }
+
+:is(.review, .settings) :focus-visible {
+  outline: 3px solid #9cc4f5;
+  outline-offset: 2px;
+}
+
+/* ---- shared pieces ---- */
+
+:is(.review, .settings) .bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto 12px;
+}
+:is(.review, .settings) .bar h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:is(.review, .settings) .box {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel2);
+}
+:is(.review, .settings) .box p {
+  margin: 6px 0 0;
+}
+:is(.review, .settings) .ttl {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+:is(.review, .settings) .mute {
+  color: var(--mute);
+  font-size: 13px;
+}
+/* lighter than the blunder red so small text stays readable on the dark panel */
+:is(.review, .settings) .err {
+  color: #ff9c96;
+}
+
+:is(.review, .settings) .rv-btn {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #394557;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(.review, .settings) .rv-btn.primary {
+  background: var(--pri);
+  color: #0c1420; /* dark text: white on this blue is too faint to read comfortably */
+}
+:is(.review, .settings) .rv-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+:is(.review, .settings) .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ---- review layout: phone first (stacked) ---- */
+
+.review .layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+/* Sized from the space it sits in (not from 100vw), so a visible scrollbar cannot push it off-screen. */
+.review .boardwrap {
+  display: flex;
+  gap: 6px;
+  align-self: center;
+  width: min(100%, 70vh, 578px);
+}
+.review .boardwrap .board {
+  flex: 1;
+  align-self: flex-start;
+  width: auto;
+  min-width: 0;
+}
+.review .evalbar {
+  flex: none;
+  display: flex;
+  flex-direction: column-reverse; /* White's share grows from the bottom */
+  width: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #11161d;
+}
+.review .evalbar.flip {
+  flex-direction: column;
+}
+.review .evalbar i {
+  display: block;
+  background: #f2f4f7;
+  transition: height 0.2s;
+}
+
+.review .side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* Phone order: coach card, previous/next, moves, summary, graph, lessons. */
+.review .coach { order: 1; }
+.review .nav { order: 2; }
+.review .movesbox { order: 3; }
+.review .summary { order: 4; }
+.review .graphbox { order: 5; }
+.review .lessons { order: 6; }
+
+.review .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.review .chip {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--g);
+  color: #10151b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review .graph {
+  margin: 0;
+}
+.review .graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.review .graph circle {
+  fill: var(--g);
+}
+
+.review .coach {
+  border-left: 4px solid var(--g, #465468);
+}
+.review .coach .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--g);
+  vertical-align: middle;
+}
+.review .coach .better {
+  color: var(--best);
+}
+
+.review .movesbox {
+  max-height: 132px;
+  overflow: auto;
+}
+/* The move list's hidden grade labels are position:absolute; without this they escape the strip's
+   scroll area and make the whole page scroll sideways on a phone. */
+.review .movesbox .moves {
+  position: relative;
+}
+.review .nav {
+  display: flex;
+  gap: 8px;
+}
+.review .nav .rv-btn {
+  flex: 1;
+}
+
+.review .lessons ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.review .lessons li + li {
+  margin-top: 4px;
+}
+
+.review progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 8px;
+  accent-color: var(--pri);
+}
+
+/* ---- review layout: wide screens (board left, panel right) ---- */
+
+@media (min-width: 900px) {
+  .review .layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .review .boardwrap {
+    position: sticky;
+    top: 12px;
+    flex: none;
+    align-self: flex-start;
+    width: min(50%, 100vh - 90px, 578px);
+  }
+  .review .evalbar {
+    width: 12px;
+  }
+  .review .side {
+    flex: 1;
+  }
+  /* Page order here: summary, graph, coach card, moves, previous/next, lessons. */
+  .review .side > * {
+    order: 0;
+  }
+  .review .movesbox {
+    max-height: 240px;
+  }
+}
+
+/* ---- settings ---- */
+
+.settings > .box {
+  max-width: 560px;
+  margin: 0 auto 10px;
+}
+.settings .keyrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.settings input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #465468;
+  border-radius: 8px;
+  background: #161c25;
+  color: var(--ink);
+  font: inherit;
+}
+.settings .help p {
+  margin: 0;
+}
+.settings .help p + p {
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review .evalbar i {
+    transition: none;
+  }
+}

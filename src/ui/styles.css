@@ -1,0 +1,418 @@
+/* App shell, board, move list and the Home / New game / Play screens.
+   Review and Settings bring their own review.css; the colour names below match it. */
+
+:root {
+  --panel: #1f2733;
+  --panel2: #2a3442;
+  --ink: #e9eef4;
+  --mute: #9aa8b8;
+  --pri: #4f8fd9;
+  --best: #3fb97a;
+  --good: #7fbf6a;
+  --inaccuracy: #e2b93b;
+  --mistake: #e98a3a;
+  --blunder: #e0524c;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 3px solid #9cc4f5;
+  outline-offset: 2px;
+}
+
+/* scoped to this file's screens so review.css keeps the browser defaults it was written against */
+.screen :is(h1, h2, p),
+.notice {
+  margin: 0;
+}
+.screen h1 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.screen h2 {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mute {
+  color: var(--mute);
+}
+.small {
+  font-size: 13px;
+}
+.ttl {
+  font-weight: 600;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.btn {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #394557;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--pri);
+  color: #0c1420; /* dark text: light text on this blue is too faint to read comfortably */
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-row .btn {
+  flex: 1;
+}
+
+.box {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel2);
+}
+
+.notice {
+  padding: 10px 12px;
+  background: #5a2a28;
+  text-align: center;
+}
+
+/* ---- screens ---- */
+
+.screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* home */
+.games {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.btn.game {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+  background: var(--panel2);
+  font-weight: 400;
+  text-align: left;
+}
+
+/* new game */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.choices.levels {
+  grid-template-columns: repeat(4, 1fr);
+}
+.btn.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  border: 2px solid transparent;
+}
+.btn.choice .small {
+  font-weight: 400;
+}
+.btn.choice[aria-pressed='true'] {
+  border-color: var(--pri);
+  background: #2c4566;
+}
+
+/* play */
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.board-col {
+  align-self: center;
+}
+.who {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 1.45em;
+  padding: 4px 2px;
+  font-size: 13px;
+}
+.board-holder {
+  position: relative;
+}
+.play-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.play-moves {
+  max-height: 280px;
+  overflow: auto;
+}
+.result .btn-row {
+  margin-top: 10px;
+}
+/* these two labels are long: on a phone each takes its own full-width row instead of wrapping its text */
+.result .btn-row .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .screen.wide {
+    max-width: 1000px;
+  }
+  .split {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .board-col {
+    flex: none;
+    align-self: flex-start;
+  }
+  .play-side {
+    flex: 1;
+    padding-top: 30px; /* level with the board, below the opponent's name line */
+  }
+}
+
+/* ---- promotion picker (covers the board) ---- */
+
+.promo {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 20, 27, 0.6);
+}
+.promo .box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+.promo-row {
+  display: flex;
+  gap: 8px;
+}
+.btn.promo-piece {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  font-size: 40px;
+  line-height: 1;
+}
+
+/* ---- move list ---- */
+
+.moves {
+  display: flex;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  white-space: nowrap;
+}
+.moves .pair {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.moves .num {
+  min-width: 26px;
+  color: var(--mute);
+}
+.moves .mv {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.moves button.mv {
+  cursor: pointer;
+}
+.moves .mv.cur {
+  background: #3b4759;
+  box-shadow: inset 0 0 0 1px var(--g, var(--mute)); /* not `outline`: that is the focus ring's job */
+}
+.moves .dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--g);
+}
+
+@media (min-width: 900px) {
+  /* wide screens: a table of rows instead of a strip; the box around it scrolls */
+  .moves {
+    display: grid;
+    overflow-x: visible;
+  }
+  .moves .pair {
+    display: grid;
+    grid-template-columns: 30px 1fr 1fr;
+  }
+  .moves .mv {
+    justify-self: start;
+  }
+}
+@media (min-width: 900px) and (pointer: fine) {
+  .moves .mv {
+    min-height: 32px;
+  }
+}
+
+/* ---- board (chessground) ---- */
+
+.board {
+  flex: none;
+  width: min(100vw - 24px, 70vh, 560px);
+  aspect-ratio: 1;
+}
+.board .cg-wrap {
+  width: 100%;
+  height: 100%;
+}
+.board cg-board {
+  background-color: #f3f3dc;
+  background-image: conic-gradient(#86a666 25%, #f3f3dc 0 50%, #86a666 0 75%, #f3f3dc 0);
+  background-size: 25% 25%;
+}
+.board square.move-dest {
+  background: radial-gradient(rgba(20, 45, 20, 0.4) 19%, transparent 20%);
+}
+.board square.oc.move-dest {
+  background: radial-gradient(transparent 79%, rgba(20, 45, 20, 0.4) 80%);
+}
+@media (hover: hover) {
+  .board square.move-dest:hover {
+    background: rgba(20, 45, 20, 0.3);
+  }
+}
+.board square.last-move {
+  background-color: rgba(255, 235, 80, 0.45);
+}
+.board square.selected {
+  background-color: rgba(20, 85, 30, 0.5);
+}
+.board square.check {
+  background: radial-gradient(ellipse at center, #f00 0%, #e70000 25%, rgba(169, 0, 0, 0) 89%);
+}
+/* after .last-move so the red wins when both apply (review of a weak move) */
+.board square.bad-from {
+  background-color: rgba(224, 82, 76, 0.45);
+}
+.board square.bad-to {
+  background-color: rgba(224, 82, 76, 0.55);
+}
+.board .cg-wrap .cg-shapes {
+  opacity: 0.9;
+}
+
+/* square names inside the board edge: ranks down the left, files along the bottom */
+.board .cg-wrap coords {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 1;
+}
+.board .cg-wrap coords.ranks {
+  top: 2px;
+  left: 3px;
+  width: auto;
+  height: 100%;
+}
+.board .cg-wrap coords.ranks coord {
+  transform: none;
+}
+.board .cg-wrap coords.files {
+  bottom: 2px;
+  left: 0;
+  width: 100%;
+  height: auto;
+  text-align: right;
+  text-transform: none;
+}
+.board .cg-wrap coords.files coord {
+  padding-right: 3px;
+}
+.board .orientation-white coord:nth-child(odd),
+.board .orientation-black coord:nth-child(even) {
+  color: #f3f3dc;
+}
+.board .orientation-white coord:nth-child(even),
+.board .orientation-black coord:nth-child(odd) {
+  color: #5f7d47;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
