@@ -16,6 +16,8 @@ export interface BoardProps {
   lastMove?: [string, string] | null
   check?: boolean
   arrow?: { from: string; to: string } | null      // drawn in blue
+  arrows?: [string, string][]                       // more blue arrows, [from, to] (lessons)
+  marks?: string[]                                  // squares circled in yellow (lessons)
   badMove?: [string, string] | null                 // squares tinted red (review)
   onMove?: (from: string, to: string) => void
 }
@@ -41,7 +43,11 @@ function toConfig(p: BoardProps): Config {
         : undefined,
     },
     drawable: {
-      autoShapes: p.arrow ? [{ orig: p.arrow.from as Key, dest: p.arrow.to as Key, brush: 'blue' }] : [],
+      autoShapes: [
+        ...[...(p.arrow ? [[p.arrow.from, p.arrow.to]] : []), ...(p.arrows ?? [])]
+          .map(([from, to]) => ({ orig: from as Key, dest: to as Key, brush: 'blue' })),
+        ...(p.marks ?? []).map((sq) => ({ orig: sq as Key, brush: 'yellow' })), // no dest = a circle
+      ],
     },
   }
 }

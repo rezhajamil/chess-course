@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import { destsOf, isPromotion } from '../training/position'
 import type { Color, EndReason, GameRecord, GameResult, Level } from '../types'
 
 export function newGame(playerColor: Color, level: Level): GameRecord {
@@ -25,23 +26,10 @@ export const turnOf = (moves: string[]): Color => chessAt(moves).turn()
 export const sanList = (moves: string[]): string[] => chessAt(moves).history()
 export const inCheck = (moves: string[]): boolean => chessAt(moves).inCheck()
 
-export function legalDests(moves: string[]): Map<string, string[]> {
-  const chess = chessAt(moves)
-  const dests = new Map<string, string[]>()
-  // A drawn position (repetition, fifty moves) still has legal moves in chess.js, so check explicitly.
-  if (chess.isGameOver()) return dests
-  for (const m of chess.moves({ verbose: true })) {
-    const tos = dests.get(m.from) ?? []
-    if (!tos.includes(m.to)) tos.push(m.to) // the four promotion choices share one square
-    dests.set(m.from, tos)
-  }
-  return dests
-}
+export const legalDests = (moves: string[]): Map<string, string[]> => destsOf(chessAt(moves))
 
-export function needsPromotion(moves: string[], from: string, to: string): boolean {
-  return chessAt(moves).moves({ verbose: true })
-    .some((m) => m.from === from && m.to === to && m.promotion !== undefined)
-}
+export const needsPromotion = (moves: string[], from: string, to: string): boolean =>
+  isPromotion(chessAt(moves), from, to)
 
 function ending(chess: Chess): Pick<GameRecord, 'result' | 'endReason'> {
   if (chess.isCheckmate()) {

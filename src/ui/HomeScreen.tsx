@@ -6,6 +6,7 @@ interface HomeScreenProps {
   onNew(): void
   onContinue(): void
   onOpen(id: string): void
+  onTraining(): void
   onSettings(): void
 }
 
@@ -15,7 +16,7 @@ const outcome = (g: GameRecord) =>
 const dateOf = (g: GameRecord) =>
   new Date(g.startedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function HomeScreen({ current, games, onNew, onContinue, onOpen, onSettings }: HomeScreenProps) {
+export function HomeScreen({ current, games, onNew, onContinue, onOpen, onTraining, onSettings }: HomeScreenProps) {
   const finished = games.filter((g) => g.result !== null)
   return (
     <main className="screen" data-testid="screen-home">
@@ -28,6 +29,9 @@ export function HomeScreen({ current, games, onNew, onContinue, onOpen, onSettin
       )}
       <button type="button" className={current ? 'btn' : 'btn primary'} data-testid="btn-new-game" onClick={onNew}>
         Main baru
+      </button>
+      <button type="button" className="btn" data-testid="btn-training" onClick={onTraining}>
+        Latihan
       </button>
       {current && (
         <p className="mute small">Kalau Anda mulai permainan baru, permainan yang belum selesai akan dihapus.</p>

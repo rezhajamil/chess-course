@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createEngine } from './engine'
 import { newGame } from './game/game'
+import { EndgamesScreen } from './endgames/EndgamesScreen'
+import { LessonsScreen } from './lessons/LessonsScreen'
+import { OpeningsScreen } from './openings/OpeningsScreen'
+import { PuzzlesScreen } from './puzzles/PuzzlesScreen'
 import { loadCurrent, loadGames, loadSettings, saveCurrent, saveGame, saveSettings } from './storage/storage'
+import { loadProgress, saveProgress, type TrainingModule, type TrainingProgress } from './training/progress'
+import { TrainingScreen } from './training/TrainingScreen'
 import type { Color, Engine, GameRecord, Level, Settings } from './types'
 import { HomeScreen } from './ui/HomeScreen'
 import { NewGameScreen } from './ui/NewGameScreen'
@@ -9,7 +15,7 @@ import { PlayScreen } from './ui/PlayScreen'
 import { ReviewScreen } from './ui/ReviewScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 
-type Screen = 'home' | 'new' | 'play' | 'review' | 'settings'
+type Screen = 'home' | 'new' | 'play' | 'review' | 'settings' | 'training' | TrainingModule
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home')
@@ -78,8 +84,30 @@ export default function App() {
   }
   const home = () => setScreen('home')
 
+  const [training, setTraining] = useState<TrainingProgress>(loadProgress)
+  // Each training screen owns one slice of the progress and hands back the whole new slice.
+  const slice = <K extends TrainingModule>(key: K) => ({
+    progress: training[key],
+    onProgress: (value: TrainingProgress[K]) => {
+      const next = { ...training, [key]: value }
+      setTraining(next)
+      persist(() => saveProgress(next))
+    },
+    onBack: () => setScreen('training'),
+  })
+
   let body
-  if (screen === 'new') {
+  if (screen === 'training') {
+    body = <TrainingScreen progress={training} onOpen={setScreen} onBack={home} />
+  } else if (screen === 'puzzles') {
+    body = <PuzzlesScreen {...slice('puzzles')} />
+  } else if (screen === 'endgames') {
+    body = <EndgamesScreen engine={engine} {...slice('endgames')} />
+  } else if (screen === 'lessons') {
+    body = <LessonsScreen {...slice('lessons')} />
+  } else if (screen === 'openings') {
+    body = <OpeningsScreen {...slice('openings')} />
+  } else if (screen === 'new') {
     body = <NewGameScreen settings={settings} onStart={start} onBack={home} />
   } else if (screen === 'play' && playing) {
     body = (
@@ -122,6 +150,7 @@ export default function App() {
         onNew={() => setScreen('new')}
         onContinue={() => setScreen('play')}
         onOpen={(id) => review(games.find((g) => g.id === id))}
+        onTraining={() => setScreen('training')}
         onSettings={openSettings}
       />
     )
@@ -131,7 +160,7 @@ export default function App() {
     <>
       {saveFailed && (
         <p className="notice" role="alert" data-testid="save-error">
-          Permainan tidak bisa disimpan di perangkat ini. Kalau halaman ini ditutup, permainan bisa hilang.
+          Permainan dan kemajuan latihan tidak bisa disimpan di perangkat ini. Kalau halaman ini ditutup, keduanya bisa hilang.
         </p>
       )}
       {body}
