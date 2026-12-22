@@ -1,13 +1,15 @@
 // Checks the built app the way a phone uses it once installed: served from a
 // subfolder address, then with the network switched off.
 // Run after `npm run build`:  node scripts/check-offline.mjs
+// Or against the published site:  node scripts/check-offline.mjs https://…/chess-course/
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
 const PORT = 4199
-const URL = `http://localhost:${PORT}/catur/`
-const server = spawn('./node_modules/.bin/vite', ['preview', '--base', '/catur/', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+const live = process.argv[2]
+const URL = live ?? `http://localhost:${PORT}/catur/`
+const server = live ? null : spawn('./node_modules/.bin/vite', ['preview', '--base', '/catur/', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
 const browser = await chromium.launch()
 try {
   const page = await (await browser.newContext()).newPage()
@@ -46,5 +48,5 @@ try {
   console.log('OK: installable from a subfolder address; app, puzzles and engine work offline')
 } finally {
   await browser.close()
-  server.kill()
+  server?.kill()
 }
