@@ -36,7 +36,7 @@ function ReviewBody({ game, engine, apiKey, onUpdate, onHome, onSettings }: Revi
   const [engineFailed, setEngineFailed] = useState(false)
   const [cursor, setCursor] = useState<number | null>(null) // null = not chosen yet, use the default below
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<{ text: string; whole: boolean } | null>(null)
+  const [error, setError] = useState<{ text: string; whole: boolean; detail?: string } | null>(null)
 
   const latest = useRef({ game, onUpdate })
   const mounted = useRef(false)
@@ -61,7 +61,8 @@ function ReviewBody({ game, engine, apiKey, onUpdate, onHome, onSettings }: Revi
     request
       .then(
         (answer) => {
-          if (!mounted.current) return
+          // No "still on screen?" check: the reply is paid for, so it is saved even after the user left.
+          // `latest` keeps the last game this screen saw; setState after unmount is a no-op.
           const base = latest.current.game
           const baseReview = base.review ?? r
           const text = new Map(answer.moves.map((m) => [m.ply, m.text]))
@@ -76,7 +77,8 @@ function ReviewBody({ game, engine, apiKey, onUpdate, onHome, onSettings }: Revi
         },
         (e: unknown) => {
           const kind = e instanceof CoachError ? e.kind : 'server'
-          setError({ text: COACH_ERROR_TEXT[kind], whole: ply === undefined })
+          const detail = e instanceof CoachError ? e.detail : String(e)
+          setError({ text: COACH_ERROR_TEXT[kind], whole: ply === undefined, detail })
         },
       )
       .finally(() => {
@@ -214,6 +216,7 @@ function ReviewBody({ game, engine, apiKey, onUpdate, onHome, onSettings }: Revi
                 hasLessons={!!review.lessons}
                 busy={busy}
                 error={error?.text}
+                errorDetail={error?.detail}
                 askFailed={error?.whole}
                 onAsk={() => askCoach(game)}
                 onExplain={() => askCoach(game, ply)}

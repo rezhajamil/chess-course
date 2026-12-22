@@ -69,6 +69,16 @@
   color: var(--mute);
   font-size: 13px;
 }
+:is(.review, .settings) details {
+  margin-top: 6px;
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+:is(.review, .settings) summary {
+  padding: 12px 0; /* a finger-sized target */
+  cursor: pointer;
+}
 /* lighter than the blunder red so small text stays readable on the dark panel */
 :is(.review, .settings) .err {
   color: #ff9c96;
@@ -206,11 +216,6 @@
 .review .movesbox {
   max-height: 132px;
   overflow: auto;
-}
-/* The move list's hidden grade labels are position:absolute; without this they escape the strip's
-   scroll area and make the whole page scroll sideways on a phone. */
-.review .movesbox .moves {
-  position: relative;
 }
 .review .nav {
   display: flex;

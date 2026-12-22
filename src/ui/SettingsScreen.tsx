@@ -13,7 +13,7 @@ export function SettingsScreen({ settings, onSave, onBack }: SettingsScreenProps
   const [key, setKey] = useState(settings.apiKey)
   const [show, setShow] = useState(false)
   const [testing, setTesting] = useState(false)
-  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null)
+  const [status, setStatus] = useState<{ text: string; ok: boolean; detail?: string } | null>(null)
   const draft = key.trim()
 
   const store = (apiKey: string, text: string) => {
@@ -28,7 +28,12 @@ export function SettingsScreen({ settings, onSave, onBack }: SettingsScreenProps
     testKey(draft)
       .then(
         () => setStatus({ text: 'Kunci berfungsi.', ok: true }),
-        (e: unknown) => setStatus({ text: COACH_ERROR_TEXT[e instanceof CoachError ? e.kind : 'server'], ok: false }),
+        (e: unknown) =>
+          setStatus({
+            text: COACH_ERROR_TEXT[e instanceof CoachError ? e.kind : 'server'],
+            ok: false,
+            detail: e instanceof CoachError ? e.detail : String(e),
+          }),
       )
       .finally(() => setTesting(false))
   }
@@ -100,6 +105,12 @@ export function SettingsScreen({ settings, onSave, onBack }: SettingsScreenProps
                 ? 'Kunci sudah tersimpan di perangkat ini.'
                 : 'Belum ada kunci tersimpan.')}
         </p>
+        {status?.detail && (
+          <details data-testid="key-status-detail">
+            <summary>Rincian teknis</summary>
+            {status.detail}
+          </details>
+        )}
       </form>
 
       <div className="box help">

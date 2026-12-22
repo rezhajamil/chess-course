@@ -28,13 +28,21 @@ const mv = (over: Partial<ReviewedMove> = {}): ReviewedMove => ({
 })
 
 describe('CoachCard', () => {
-  it('shows the heading with the grade as text, the automatic note, and the better move', () => {
+  it('shows the heading with the grade as text and the automatic note, naming the better move once', () => {
     render(<CoachCard move={mv()} />)
     expect(screen.getByTestId('coach-heading').textContent).toBe('Langkah 8: ♘g5 · Blunder')
     const card = screen.getByTestId('coach-card').textContent!
     expect(card).toContain('Langkah ini merugikan besar.')
-    expect(screen.getByTestId('better-move').textContent).toContain('Lebih baik: ♗e3')
+    expect(card.match(/Lebih baik/g)).toHaveLength(1) // the note says it; no second line
+    expect(screen.queryByTestId('better-move')).toBeNull()
     expect(card).not.toContain(FOOTER)
+  })
+
+  it('shows the better-move line when the text above does not name it', () => {
+    const { rerender } = render(<CoachCard move={mv({ ai: 'Kuda Anda mudah diusir.' })} hasKey hasLessons />)
+    expect(screen.getByTestId('better-move').textContent).toContain('Lebih baik: ♗e3')
+    rerender(<CoachCard move={mv({ grade: 'good', note: 'Langkah yang bagus.' })} />)
+    expect(screen.getByTestId('better-move').textContent).toContain('Lebih baik: ♗e3')
   })
 
   it('shows the AI text instead of the note, with the footer', () => {
@@ -84,6 +92,14 @@ describe('CoachCard', () => {
     expect(screen.getByTestId('ai-error').textContent).toBe('Kunci AI ditolak.')
     expect(screen.getByTestId('btn-ai-retry').textContent).toBe('Coba lagi')
     expect(screen.getByTestId('coach-card').textContent).toContain('Langkah ini merugikan besar.') // engine note stays
+    expect(screen.queryByTestId('ai-error-detail')).toBeNull()
+  })
+
+  it('folds what the API said under the error', () => {
+    render(<CoachCard move={mv()} hasKey error="Kunci AI ditolak." errorDetail="401 invalid x-api-key" askFailed />)
+    const detail = screen.getByTestId('ai-error-detail') as HTMLDetailsElement
+    expect(detail.open).toBe(false)
+    expect(detail.textContent).toBe('Rincian teknis401 invalid x-api-key')
   })
 
   it('shows the start-position text when there is no move', () => {

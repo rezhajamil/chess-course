@@ -7,6 +7,7 @@ export interface CoachCardProps {
   hasLessons?: boolean // the whole-game AI explanation is already stored
   busy?: boolean // an AI request is running
   error?: string | null
+  errorDetail?: string // what the API itself said, shown folded under the error
   askFailed?: boolean // the error came from the whole-game request
   onAsk?: () => void // ask AI about the whole game
   onExplain?: () => void // ask AI about this move only
@@ -25,7 +26,8 @@ export function CoachCard(p: CoachCardProps) {
             {move.color === 'b' && ' (Hitam)'}: {toFigurine(move.san)} · {GRADE_LABEL[move.grade]}
           </h2>
           <p>{move.ai ?? move.note}</p>
-          {move.bestSan && move.bestUci !== move.uci && (
+          {/* the automatic note already names the better move; never say it twice */}
+          {move.bestSan && move.bestUci !== move.uci && (move.ai || !move.note.includes('Lebih baik')) && (
             <p data-testid="better-move">
               <b className="better">Lebih baik: {toFigurine(move.bestSan)}</b> (panah biru)
             </p>
@@ -47,6 +49,12 @@ export function CoachCard(p: CoachCardProps) {
           <p className="err" data-testid="ai-error">
             {p.error}
           </p>
+        )}
+        {p.error && p.errorDetail && (
+          <details data-testid="ai-error-detail">
+            <summary>Rincian teknis</summary>
+            {p.errorDetail}
+          </details>
         )}
       </div>
 

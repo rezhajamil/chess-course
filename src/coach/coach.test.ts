@@ -119,6 +119,12 @@ describe('explainGame', () => {
     expect(f).not.toHaveBeenCalled()
   })
 
+  it('keeps what the API said as the error detail, without the key', async () => {
+    const f = fakeFetch(401, apiError('authentication_error', `invalid x-api-key ${KEY}`))
+    const e = await explainGame(KEY, game, review, f).catch((x: unknown) => x)
+    expect((e as CoachError).detail).toBe('401 invalid x-api-key ***')
+  })
+
   it('maps a rejected fetch to offline', async () => {
     const f = vi.fn(async () => { throw new TypeError('Failed to fetch') }) as unknown as typeof fetch
     expect(await kindOf(explainGame(KEY, game, review, f))).toBe('offline')

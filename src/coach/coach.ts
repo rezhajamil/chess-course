@@ -172,8 +172,8 @@ async function call(apiKey: string, body: object, fetchImpl: typeof fetch = fetc
       },
       body: JSON.stringify(body),
     })
-  } catch {
-    throw new CoachError('offline')
+  } catch (e) {
+    throw new CoachError('offline', String(e)) // e.g. "TypeError: Failed to fetch" (no network, or the browser blocked the call)
   }
   const json: any = await res.json().catch(() => undefined)
   if (res.ok) {
@@ -181,7 +181,8 @@ async function call(apiKey: string, body: object, fetchImpl: typeof fetch = fetc
     return json
   }
   const message = typeof json?.error?.message === 'string' ? json.error.message : ''
-  throw new CoachError(kindForStatus(res.status, json?.error?.type, message), `${res.status} ${message}`)
+  // The API does not echo the key, but the detail is shown on screen, so make sure of it.
+  throw new CoachError(kindForStatus(res.status, json?.error?.type, message), `${res.status} ${message}`.replaceAll(apiKey.trim(), '***'))
 }
 
 export async function explainGame(apiKey: string, game: GameRecord, review: Review, fetchImpl?: typeof fetch): Promise<GameExplanation> {

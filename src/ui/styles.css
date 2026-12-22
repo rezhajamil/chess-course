@@ -263,6 +263,9 @@ body {
   overflow-x: auto;
   list-style: none;
   white-space: nowrap;
+  /* The hidden grade labels (.sr-only) are position:absolute; without this they escape the strip's
+     scroll area and make the whole page scroll sideways on a phone. */
+  position: relative;
 }
 .moves .pair {
   display: flex;
